@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fund Tracker — Euclid Ventures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --warm-black: #1a1a18;
+  --dark-gray: #3a3a36;
+  --mid-gray: #6a6a62;
+  --warm-gray: #8a8478;
+  --light-gray: #c4bdb3;
+  --sage: #4a5d4a;
+  --sage-light: #6b846b;
+  --sage-hover: #3d4f3d;
+  --cream: #f5f0e8;
+  --bg: #f8f5ef;
+  --white: #ffffff;
+  --border: #e8e0d2;
+  --row-alt: #f9f6f0;
+  --shadow: 0 1px 3px rgba(26,26,24,0.06);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--warm-black);
+  font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--sage); text-decoration: none; }
+a:hover { color: var(--sage-hover); text-decoration: underline; }
+
+.container { max-width: 1400px; margin: 0 auto; padding: 0 32px; }
+
+header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 0 36px;
+}
+
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.header-brand h1 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 32px;
+  color: var(--warm-black);
+  letter-spacing: -0.5px;
+}
+
+.header-brand p {
+  font-size: 13px;
+  color: var(--warm-gray);
+  margin-top: 6px;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+.header-meta {
+  text-align: right;
+  font-size: 12px;
+  color: var(--warm-gray);
+}
+
+.header-meta a {
+  color: var(--sage);
+  font-weight: 500;
+}
+
+.stats-bar {
+  display: flex;
+  gap: 1px;
+  background: var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.stat-card {
+  flex: 1;
+  background: var(--white);
+  padding: 20px 24px;
+  text-align: center;
+}
+
+.stat-card .stat-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--warm-black);
+}
+
+.stat-card .stat-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+  margin-top: 4px;
+}
+
+.controls {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 0;
+}
+
+.controls-inner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.search-wrap {
+  flex: 1;
+  min-width: 240px;
+  position: relative;
+}
+
+.search-wrap svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--light-gray);
+}
+
+.search-input {
+  width: 100%;
+  padding: 9px 12px 9px 38px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--warm-black);
+  background: var(--bg);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-input:focus {
+  border-color: var(--sage);
+  background: var(--white);
+}
+
+.search-input::placeholder { color: var(--light-gray); }
+
+.filter-select {
+  padding: 9px 32px 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--warm-black);
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' stroke='%238a8478' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;
+  appearance: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.filter-select:focus { border-color: var(--sage); }
+
+.btn-export {
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sage);
+  background: var(--white);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-export:hover {
+  background: var(--sage);
+  color: var(--white);
+  border-color: var(--sage);
+}
+
+.table-wrap {
+  padding: 0 0 60px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+th {
+  background: var(--warm-black);
+  color: var(--cream);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  padding: 14px 16px;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+th:hover { background: #2a2a26; }
+
+th .sort-arrow {
+  display: inline-block;
+  margin-left: 4px;
+  opacity: 0.3;
+  font-size: 10px;
+}
+
+th.sort-active .sort-arrow { opacity: 1; }
+
+td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  vertical-align: top;
+}
+
+tr:nth-child(even) td { background: var(--row-alt); }
+tr:hover td { background: #f0ebe1; }
+
+.fund-name {
+  font-weight: 500;
+  color: var(--sage);
+  white-space: nowrap;
+}
+
+.fund-name:hover { color: var(--sage-hover); }
+
+.fund-size {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fund-number {
+  color: var(--mid-gray);
+  font-weight: 400;
+}
+
+.founder-link {
+  color: var(--sage);
+  font-size: 12px;
+  display: inline;
+}
+
+.founder-link:hover { text-decoration: underline; }
+
+.founder-sep { color: var(--light-gray); margin: 0 2px; }
+
+.location {
+  white-space: nowrap;
+  color: var(--dark-gray);
+}
+
+.date-cell {
+  white-space: nowrap;
+  color: var(--mid-gray);
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-names {
+  font-size: 12px;
+  color: var(--mid-gray);
+  max-width: 200px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--warm-gray);
+}
+
+.empty-state h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  margin-bottom: 8px;
+  color: var(--mid-gray);
+}
+
+.loading {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--warm-gray);
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border);
+  border-top-color: var(--sage);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 12px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+footer {
+  background: var(--warm-black);
+  color: var(--warm-gray);
+  padding: 32px 0;
+  font-size: 12px;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-inner a { color: var(--sage-light); }
+
+.result-count {
+  font-size: 12px;
+  color: var(--warm-gray);
+  padding: 12px 0;
+}
+
+@media (max-width: 768px) {
+  .container { padding: 0 16px; }
+  header { padding: 24px 0 20px; }
+  .header-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .header-brand h1 { font-size: 24px; }
+  .stats-bar { flex-wrap: wrap; }
+  .stat-card { min-width: 50%; }
+  .controls-inner { flex-direction: column; }
+  .search-wrap { min-width: 100%; }
+  th { font-size: 10px; padding: 10px 12px; }
+  td { padding: 10px 12px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container header-inner">
+    <div class="header-brand">
+      <h1>Fund Tracker</h1>
+      <p>US Venture Capital Fund Closes &mdash; $10&ndash;250M</p>
+    </div>
+    <div class="header-meta">
+      <span>A tool by <a href="https://euclid.vc" target="_blank">Euclid Ventures</a></span>
+    </div>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat-card">
+    <div class="stat-value" id="stat-total">&mdash;</div>
+    <div class="stat-label">Total Funds</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="stat-year">&mdash;</div>
+    <div class="stat-label">Closed in 2026</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="stat-avg">&mdash;</div>
+    <div class="stat-label">Avg Fund Size</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="stat-median">&mdash;</div>
+    <div class="stat-label">Median Fund Size</div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="container controls-inner">
+    <div class="search-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" class="search-input" id="search" placeholder="Search funds, founders, locations...">
+    </div>
+    <select class="filter-select" id="filter-year">
+      <option value="">All Years</option>
+    </select>
+    <select class="filter-select" id="filter-size">
+      <option value="">All Sizes</option>
+      <option value="10-25">$10–25M</option>
+      <option value="25-50">$25–50M</option>
+      <option value="50-100">$50–100M</option>
+      <option value="100-150">$100–150M</option>
+      <option value="150-250">$150–250M</option>
+    </select>
+    <select class="filter-select" id="filter-state">
+      <option value="">All States</option>
+    </select>
+    <button class="btn-export" id="btn-export">Export CSV</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="result-count" id="result-count"></div>
+  <div class="table-wrap">
+    <div class="loading" id="loading">
+      <div class="loading-spinner"></div>
+      <p>Loading fund data...</p>
+    </div>
+    <table id="fund-table" style="display:none">
+      <thead>
+        <tr>
+          <th data-col="fund_name">Fund <span class="sort-arrow">▼</span></th>
+          <th data-col="fund_size_m" class="sort-active">Size <span class="sort-arrow">▼</span></th>
+          <th data-col="fund_number">Fund # <span class="sort-arrow">▼</span></th>
+          <th data-col="founders">Founders <span class="sort-arrow">▼</span></th>
+          <th data-col="location">Location <span class="sort-arrow">▼</span></th>
+          <th data-col="fund_close_date">Close Date <span class="sort-arrow">▼</span></th>
+          <th data-col="announced_lps">Announced LPs <span class="sort-arrow">▼</span></th>
+        </tr>
+      </thead>
+      <tbody id="fund-body"></tbody>
+    </table>
+    <div class="empty-state" id="empty-state" style="display:none">
+      <h3>No funds match your filters</h3>
+      <p>Try adjusting your search or filter criteria.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container footer-inner">
+    <span>&copy; 2026 <a href="https://euclid.vc" target="_blank">Euclid Ventures</a></span>
+    <span id="last-updated"></span>
+  </div>
+</footer>
+
+<script>
+const SUPABASE_URL = 'https://sfwhmflgqipadppqhwwa.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmd2htZmxncWlwYWRwcHFod3dhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2MjU3MTAsImV4cCI6MjA4OTIwMTcxMH0.e8C6yuy5Kism0OW83UJI4EtEd6ejBKUgtY3Z8Q7GZ3U';
+
+let allFunds = [];
+let sortCol = 'fund_close_date';
+let sortDir = 'desc';
+
+async function fetchFunds() {
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/fund_closes?select=*&order=fund_close_date.desc.nullslast`,
+    { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }
+  );
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  return res.json();
+}
+
+function formatSize(m) {
+  if (m == null) return '—';
+  return `$${Number(m).toLocaleString()}M`;
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function formatLocation(fund) {
+  const parts = [fund.hq_city, fund.hq_state].filter(Boolean);
+  return parts.length ? parts.join(', ') : (fund.hq_country || '—');
+}
+
+function renderFounders(fund) {
+  if (!fund.founders) return '<span style="color:var(--light-gray)">—</span>';
+  const names = fund.founders.split(',').map(s => s.trim());
+  const urls = fund.founder_linkedin_urls ? fund.founder_linkedin_urls.split(',').map(s => s.trim()) : [];
+  return names.map((name, i) => {
+    if (urls[i]) {
+      return `<a href="${esc(urls[i])}" target="_blank" class="founder-link" title="View on LinkedIn">${esc(name)}</a>`;
+    }
+    return `<span>${esc(name)}</span>`;
+  }).join('<span class="founder-sep">, </span>');
+}
+
+function renderFundName(fund) {
+  if (fund.fund_website) {
+    return `<a href="${esc(fund.fund_website)}" target="_blank" class="fund-name">${esc(fund.fund_name)}</a>`;
+  }
+  return `<span class="fund-name" style="color:var(--warm-black)">${esc(fund.fund_name)}</span>`;
+}
+
+function esc(str) {
+  if (!str) return '';
+  const el = document.createElement('span');
+  el.textContent = str;
+  return el.innerHTML;
+}
+
+function getFilteredFunds() {
+  const search = document.getElementById('search').value.toLowerCase();
+  const year = document.getElementById('filter-year').value;
+  const size = document.getElementById('filter-size').value;
+  const state = document.getElementById('filter-state').value;
+
+  return allFunds.filter(f => {
+    if (search) {
+      const haystack = [f.fund_name, f.founders, f.hq_city, f.hq_state, f.announced_lps, f.fund_number]
+        .filter(Boolean).join(' ').toLowerCase();
+      if (!haystack.includes(search)) return false;
+    }
+    if (year) {
+      const fy = f.fund_close_date ? f.fund_close_date.substring(0, 4) : '';
+      if (fy !== year) return false;
+    }
+    if (size) {
+      const [lo, hi] = size.split('-').map(Number);
+      const s = Number(f.fund_size_m);
+      if (isNaN(s) || s < lo || s > hi) return false;
+    }
+    if (state && f.hq_state !== state) return false;
+    return true;
+  });
+}
+
+function sortFunds(funds) {
+  return [...funds].sort((a, b) => {
+    let va = a[sortCol], vb = b[sortCol];
+    if (sortCol === 'location') {
+      va = formatLocation(a);
+      vb = formatLocation(b);
+    }
+    if (sortCol === 'fund_size_m') {
+      va = Number(va) || 0;
+      vb = Number(vb) || 0;
+    }
+    if (va == null) va = '';
+    if (vb == null) vb = '';
+    let cmp;
+    if (typeof va === 'number' && typeof vb === 'number') {
+      cmp = va - vb;
+    } else {
+      cmp = String(va).localeCompare(String(vb), 'en', { numeric: true });
+    }
+    return sortDir === 'desc' ? -cmp : cmp;
+  });
+}
+
+function renderTable() {
+  const filtered = getFilteredFunds();
+  const sorted = sortFunds(filtered);
+  const tbody = document.getElementById('fund-body');
+  const table = document.getElementById('fund-table');
+  const empty = document.getElementById('empty-state');
+  const countEl = document.getElementById('result-count');
+
+  if (sorted.length === 0) {
+    table.style.display = 'none';
+    empty.style.display = 'block';
+    countEl.textContent = '0 funds found';
+    return;
+  }
+
+  table.style.display = 'table';
+  empty.style.display = 'none';
+  countEl.textContent = `Showing ${sorted.length} of ${allFunds.length} funds`;
+
+  tbody.innerHTML = sorted.map(f => `<tr>
+    <td>${renderFundName(f)}</td>
+    <td class="fund-size">${formatSize(f.fund_size_m)}</td>
+    <td class="fund-number">${esc(f.fund_number) || '—'}</td>
+    <td>${renderFounders(f)}</td>
+    <td class="location">${esc(formatLocation(f))}</td>
+    <td class="date-cell">${formatDate(f.fund_close_date)}</td>
+    <td class="lp-names">${esc(f.announced_lps) || ''}</td>
+  </tr>`).join('');
+
+  document.querySelectorAll('th').forEach(th => {
+    th.classList.toggle('sort-active', th.dataset.col === sortCol);
+    const arrow = th.querySelector('.sort-arrow');
+    if (th.dataset.col === sortCol) {
+      arrow.textContent = sortDir === 'desc' ? '▼' : '▲';
+    } else {
+      arrow.textContent = '▼';
+    }
+  });
+}
+
+function updateStats() {
+  const filtered = getFilteredFunds();
+  const sizes = filtered.map(f => Number(f.fund_size_m)).filter(s => !isNaN(s) && s > 0);
+  const thisYear = filtered.filter(f => f.fund_close_date && f.fund_close_date.startsWith('2026'));
+
+  document.getElementById('stat-total').textContent = filtered.length;
+  document.getElementById('stat-year').textContent = thisYear.length;
+
+  if (sizes.length) {
+    const avg = sizes.reduce((a, b) => a + b, 0) / sizes.length;
+    document.getElementById('stat-avg').textContent = `$${Math.round(avg)}M`;
+    const sorted = [...sizes].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    document.getElementById('stat-median').textContent = `$${Math.round(median)}M`;
+  }
+}
+
+function populateFilters() {
+  const years = [...new Set(allFunds.map(f => f.fund_close_date ? f.fund_close_date.substring(0, 4) : null).filter(Boolean))].sort().reverse();
+  const yearEl = document.getElementById('filter-year');
+  years.forEach(y => {
+    const opt = document.createElement('option');
+    opt.value = y;
+    opt.textContent = y;
+    yearEl.appendChild(opt);
+  });
+
+  const states = [...new Set(allFunds.map(f => f.hq_state).filter(Boolean))].sort();
+  const stateEl = document.getElementById('filter-state');
+  states.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s;
+    opt.textContent = s;
+    stateEl.appendChild(opt);
+  });
+}
+
+function exportCSV() {
+  const filtered = sortFunds(getFilteredFunds());
+  const headers = ['Fund Name', 'Website', 'Fund Size ($M)', 'Fund #', 'Founders', 'Founder LinkedIn URLs', 'City', 'State', 'Country', 'Announced LPs', 'Close Date'];
+  const rows = filtered.map(f => [
+    f.fund_name, f.fund_website || '', f.fund_size_m || '', f.fund_number || '',
+    f.founders || '', f.founder_linkedin_urls || '', f.hq_city || '', f.hq_state || '',
+    f.hq_country || '', f.announced_lps || '', f.fund_close_date || ''
+  ]);
+  const csv = [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `fund-tracker-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.querySelectorAll('th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    if (sortCol === col) {
+      sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+    } else {
+      sortCol = col;
+      sortDir = col === 'fund_size_m' || col === 'fund_close_date' ? 'desc' : 'asc';
+    }
+    renderTable();
+  });
+});
+
+let debounceTimer;
+document.getElementById('search').addEventListener('input', () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => { renderTable(); updateStats(); }, 150);
+});
+
+['filter-year', 'filter-size', 'filter-state'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => { renderTable(); updateStats(); });
+});
+
+document.getElementById('btn-export').addEventListener('click', exportCSV);
+
+(async function init() {
+  try {
+    allFunds = await fetchFunds();
+    document.getElementById('loading').style.display = 'none';
+    populateFilters();
+    renderTable();
+    updateStats();
+    document.getElementById('last-updated').textContent = `Updated ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  } catch (err) {
+    document.getElementById('loading').innerHTML = `<p style="color:#a33">Failed to load data. ${esc(err.message)}</p>`;
+  }
+})();
+</script>
+</body>
+</html>
