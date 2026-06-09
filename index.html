@@ -290,6 +290,20 @@ tr:hover td { background: #f0ebe1; }
   max-width: 200px;
 }
 
+.owner-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.owner-nic { background: #e8f0e8; color: #3a5a3a; }
+.owner-omar { background: #e8ecf4; color: #3a4a6a; }
+.owner-both { background: #f0ece4; color: #5a4a2a; }
+.owner-find-intro { background: #faf0e4; color: #7a5a2a; }
+.owner-not-relevant { background: #f0eeec; color: #8a8478; }
+
 .empty-state {
   text-align: center;
   padding: 80px 20px;
@@ -430,6 +444,7 @@ footer {
           <th data-col="founders">Founders <span class="sort-arrow">▼</span></th>
           <th data-col="location">Location <span class="sort-arrow">▼</span></th>
           <th data-col="fund_close_date">Close Date <span class="sort-arrow">▼</span></th>
+          <th data-col="owner">Owner <span class="sort-arrow">▼</span></th>
           <th data-col="announced_lps">Announced LPs <span class="sort-arrow">▼</span></th>
         </tr>
       </thead>
@@ -501,6 +516,18 @@ function renderFundName(fund) {
   return `<span class="fund-name" style="color:var(--warm-black)">${esc(fund.fund_name)}</span>`;
 }
 
+function renderOwner(owner) {
+  if (!owner) return '';
+  const cls = {
+    'Nic': 'owner-nic',
+    'Omar': 'owner-omar',
+    'Both': 'owner-both',
+    'Find Intro': 'owner-find-intro',
+    'Not Relevant': 'owner-not-relevant'
+  }[owner] || '';
+  return `<span class="owner-badge ${cls}">${esc(owner)}</span>`;
+}
+
 function esc(str) {
   if (!str) return '';
   const el = document.createElement('span');
@@ -516,7 +543,7 @@ function getFilteredFunds() {
 
   return allFunds.filter(f => {
     if (search) {
-      const haystack = [f.fund_name, f.founders, f.hq_city, f.hq_state, f.announced_lps, f.fund_number]
+      const haystack = [f.fund_name, f.founders, f.hq_city, f.hq_state, f.announced_lps, f.fund_number, f.owner]
         .filter(Boolean).join(' ').toLowerCase();
       if (!haystack.includes(search)) return false;
     }
@@ -583,6 +610,7 @@ function renderTable() {
     <td>${renderFounders(f)}</td>
     <td class="location">${esc(formatLocation(f))}</td>
     <td class="date-cell">${formatDate(f.fund_close_date)}</td>
+    <td>${renderOwner(f.owner)}</td>
     <td class="lp-names">${esc(f.announced_lps) || ''}</td>
   </tr>`).join('');
 
