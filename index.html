@@ -290,19 +290,30 @@ tr:hover td { background: #f0ebe1; }
   max-width: 200px;
 }
 
-.owner-badge {
-  display: inline-block;
+.owner-select {
   font-size: 11px;
   font-weight: 500;
-  padding: 2px 8px;
+  padding: 2px 6px;
   border-radius: 10px;
-  white-space: nowrap;
+  border: 1px solid transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 24 24'%3E%3Cpath fill='%236a6a62' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 4px center;
+  padding-right: 16px;
+  transition: border-color 0.15s;
 }
-.owner-nic { background: #e8f0e8; color: #3a5a3a; }
-.owner-omar { background: #e8ecf4; color: #3a4a6a; }
-.owner-both { background: #f0ece4; color: #5a4a2a; }
-.owner-find-intro { background: #faf0e4; color: #7a5a2a; }
-.owner-not-relevant { background: #f0eeec; color: #8a8478; }
+.owner-select:hover { border-color: var(--light-gray); }
+.owner-select:focus { outline: none; border-color: var(--sage); }
+.owner-select[data-val=""] { background-color: var(--bg); color: var(--mid-gray); }
+.owner-select[data-val="Nic"] { background-color: #e8f0e8; color: #3a5a3a; }
+.owner-select[data-val="Omar"] { background-color: #e8ecf4; color: #3a4a6a; }
+.owner-select[data-val="Both"] { background-color: #f0ece4; color: #5a4a2a; }
+.owner-select[data-val="Find Intro"] { background-color: #faf0e4; color: #7a5a2a; }
+.owner-select[data-val="Not Relevant"] { background-color: #f0eeec; color: #8a8478; }
+.owner-select.saving { opacity: 0.5; pointer-events: none; }
 
 .empty-state {
   text-align: center;
@@ -424,6 +435,15 @@ footer {
     <select class="filter-select" id="filter-state">
       <option value="">All States</option>
     </select>
+    <select class="filter-select" id="filter-owner">
+      <option value="">All Owners</option>
+      <option value="Nic">Nic</option>
+      <option value="Omar">Omar</option>
+      <option value="Both">Both</option>
+      <option value="Find Intro">Find Intro</option>
+      <option value="Not Relevant">Not Relevant</option>
+      <option value="__blank">Unassigned</option>
+    </select>
     <button class="btn-export" id="btn-export">Export CSV</button>
   </div>
 </div>
@@ -516,16 +536,14 @@ function renderFundName(fund) {
   return `<span class="fund-name" style="color:var(--warm-black)">${esc(fund.fund_name)}</span>`;
 }
 
-function renderOwner(owner) {
-  if (!owner) return '';
-  const cls = {
-    'Nic': 'owner-nic',
-    'Omar': 'owner-omar',
-    'Both': 'owner-both',
-    'Find Intro': 'owner-find-intro',
-    'Not Relevant': 'owner-not-relevant'
-  }[owner] || '';
-  return `<span class="owner-badge ${cls}">${esc(owner)}</span>`;
+const OWNER_OPTIONS = ['', 'Nic', 'Omar', 'Both', 'Find Intro', 'Not Relevant'];
+
+function renderOwner(fundId, owner) {
+  const val = owner || '';
+  const opts = OWNER_OPTIONS.map(o =>
+    `<option value="${esc(o)}"${o === val ? ' selected' : ''}>${o || '—'}</option>`
+  ).join('');
+  return `<select class="owner-select" data-val="${esc(val)}" data-fund-id="${fundId}" onchange="handleOwnerChange(this)">${opts}</select>`;
 }
 
 function esc(str) {
@@ -540,6 +558,7 @@ function getFilteredFunds() {
   const year = document.getElementById('filter-year').value;
   const size = document.getElementById('filter-size').value;
   const state = document.getElementById('filter-state').value;
+  const owner = document.getElementById('filter-owner').value;
 
   return allFunds.filter(f => {
     if (search) {
@@ -557,6 +576,9 @@ function getFilteredFunds() {
       if (isNaN(s) || s < lo || s > hi) return false;
     }
     if (state && f.hq_state !== state) return false;
+    if (owner === '__blank') {
+      if (f.owner) return false;
+    } else if (owner && f.owner !== owner) return false;
     return true;
   });
 }
@@ -610,7 +632,7 @@ function renderTable() {
     <td>${renderFounders(f)}</td>
     <td class="location">${esc(formatLocation(f))}</td>
     <td class="date-cell">${formatDate(f.fund_close_date)}</td>
-    <td>${renderOwner(f.owner)}</td>
+    <td>${renderOwner(f.id, f.owner)}</td>
     <td class="lp-names">${esc(f.announced_lps) || ''}</td>
   </tr>`).join('');
 
@@ -665,11 +687,11 @@ function populateFilters() {
 
 function exportCSV() {
   const filtered = sortFunds(getFilteredFunds());
-  const headers = ['Fund Name', 'Website', 'Fund Size ($M)', 'Fund #', 'Founders', 'Founder LinkedIn URLs', 'City', 'State', 'Country', 'Announced LPs', 'Close Date'];
+  const headers = ['Fund Name', 'Website', 'Fund Size ($M)', 'Fund #', 'Founders', 'Founder LinkedIn URLs', 'City', 'State', 'Country', 'Owner', 'Announced LPs', 'Close Date'];
   const rows = filtered.map(f => [
     f.fund_name, f.fund_website || '', f.fund_size_m || '', f.fund_number || '',
     f.founders || '', f.founder_linkedin_urls || '', f.hq_city || '', f.hq_state || '',
-    f.hq_country || '', f.announced_lps || '', f.fund_close_date || ''
+    f.hq_country || '', f.owner || '', f.announced_lps || '', f.fund_close_date || ''
   ]);
   const csv = [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv' });
@@ -679,6 +701,36 @@ function exportCSV() {
   a.download = `fund-tracker-${new Date().toISOString().slice(0,10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+async function handleOwnerChange(el) {
+  const fundId = el.dataset.fundId;
+  const newOwner = el.value || null;
+  el.classList.add('saving');
+  el.dataset.val = el.value;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/fund_closes?id=eq.${fundId}`,
+      {
+        method: 'PATCH',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ owner: newOwner, updated_at: new Date().toISOString() })
+      }
+    );
+    if (!res.ok) throw new Error(`API error: ${res.status}`);
+    const fund = allFunds.find(f => f.id === fundId);
+    if (fund) fund.owner = newOwner;
+  } catch (err) {
+    console.error('Failed to update owner:', err);
+    alert('Failed to save — check console for details.');
+  } finally {
+    el.classList.remove('saving');
+  }
 }
 
 document.querySelectorAll('th[data-col]').forEach(th => {
@@ -700,7 +752,7 @@ document.getElementById('search').addEventListener('input', () => {
   debounceTimer = setTimeout(() => { renderTable(); updateStats(); }, 150);
 });
 
-['filter-year', 'filter-size', 'filter-state'].forEach(id => {
+['filter-year', 'filter-size', 'filter-state', 'filter-owner'].forEach(id => {
   document.getElementById(id).addEventListener('change', () => { renderTable(); updateStats(); });
 });
 
