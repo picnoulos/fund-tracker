@@ -315,6 +315,9 @@ tr:hover td { background: #f0ebe1; }
 .owner-select[data-val="Not Relevant"] { background-color: #f0eeec; color: #8a8478; }
 .owner-select.saving { opacity: 0.5; pointer-events: none; }
 
+.pinged-cell { text-align: center; }
+.pinged-checkbox { width: 16px; height: 16px; cursor: pointer; accent-color: var(--sage); }
+
 .empty-state {
   text-align: center;
   padding: 80px 20px;
@@ -465,6 +468,7 @@ footer {
           <th data-col="location">Location <span class="sort-arrow">▼</span></th>
           <th data-col="fund_close_date">Close Date <span class="sort-arrow">▼</span></th>
           <th data-col="owner">Owner <span class="sort-arrow">▼</span></th>
+          <th data-col="pinged">Pinged? <span class="sort-arrow">▼</span></th>
           <th data-col="announced_lps">Announced LPs <span class="sort-arrow">▼</span></th>
         </tr>
       </thead>
@@ -544,6 +548,31 @@ function renderOwner(fundId, owner) {
     `<option value="${esc(o)}"${o === val ? ' selected' : ''}>${o || '—'}</option>`
   ).join('');
   return `<select class="owner-select" data-val="${esc(val)}" data-fund-id="${fundId}" onchange="handleOwnerChange(this)">${opts}</select>`;
+}
+
+function renderPinged(fundId, pinged) {
+  const checked = pinged ? ' checked' : '';
+  return `<input type="checkbox" class="pinged-checkbox"${checked} data-fund-id="${fundId}" onchange="handlePingedChange(this)">`;
+}
+
+async function handlePingedChange(el) {
+  const fundId = el.dataset.fundId;
+  const pinged = el.checked;
+  el.disabled = true;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/fund_closes?id=eq.${fundId}`, {
+      method: 'PATCH',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ pinged })
+    });
+    if (!res.ok) throw new Error(`API error: ${res.status}`);
+    const fund = allFunds.find(f => f.id === fundId);
+    if (fund) fund.pinged = pinged;
+  } catch (e) {
+    el.checked = !pinged;
+    alert('Failed to update: ' + e.message);
+  }
+  el.disabled = false;
 }
 
 function esc(str) {
@@ -633,6 +662,7 @@ function renderTable() {
     <td class="location">${esc(formatLocation(f))}</td>
     <td class="date-cell">${formatDate(f.fund_close_date)}</td>
     <td>${renderOwner(f.id, f.owner)}</td>
+    <td class="pinged-cell">${renderPinged(f.id, f.pinged)}</td>
     <td class="lp-names">${esc(f.announced_lps) || ''}</td>
   </tr>`).join('');
 
